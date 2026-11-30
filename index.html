@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>StatPanel - Prof</title>
-<meta name="description" content="Panneau de boutons pour compter et analyser des actions motrices ou d'arbitrage, enregistré dans Mes Apps EPS.">
+<meta name="description" content="Panneau de boutons pour compter et analyser des actions motrices ou d'arbitrage, enregistré dans MesAppsEPS Prof.">
 <meta name="theme-color" content="#06122d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -21,7 +21,7 @@ header.top img:hover{transform:rotate(-5deg) scale(1.05)}
 @media(max-width:520px){header.top h1{font-size:calc(1.5rem * .8)!important}}
 header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;background:linear-gradient(135deg,#3d9bff,#0b2257);color:#fff;padding:2px 9px;border-radius:999px;border:1.5px solid #8ee8ff;margin-left:2px}</style>
 </head><body>
-<header class="top"><img src="icons/icon-192.png" alt=""><div><h1>Stat<span class="tm">Panel</span> <em class="tp">Prof</em></h1><p>Compter, analyser, enregistrer dans Mes Apps EPS</p></div><span class="sp"></span><a class="btn s" href="https://vinztoc.github.io/Mes_Apps_EPS/">↩ Mes Apps EPS</a></header>
+<header class="top"><img src="icons/icon-192.png" alt=""><div><h1>Stat<span class="tm">Panel</span> <em class="tp">Prof</em></h1><p>Compter, analyser, enregistrer dans MesAppsEPS Prof</p></div><span class="sp"></span><a class="btn s" href="https://vinztoc.github.io/Mes_Apps_EPS/">↩ MesAppsEPS Prof</a></header>
 
 <main>
 <!-- ACCUEIL -->
@@ -34,7 +34,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
   <input type="file" id="cfgFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
  </div>
  <div class="card"><h2>✨ Exemples prêts à l'emploi</h2><div class="seg" id="exCats" style="margin:0 0 14px"></div><div class="lib" id="libEx"></div></div>
- <p class="mut" style="text-align:center">Astuce : « 📤 Partager mes panneaux » crée un fichier .xlsx à déposer sur l'ENT ; les élèves l'importent dans StatPanel (Applis EPS Élèves).</p>
+ <p class="mut" style="text-align:center">Astuce : « 📤 Partager mes panneaux » crée un fichier .xlsx à déposer sur l'ENT ; les élèves l'importent dans StatPanel (MesAppsEPS Élève).</p>
 </section>
 
 <!-- ÉDITEUR -->
@@ -63,7 +63,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
  <div class="card"><h2 id="sTitle"></h2>
   <div id="sCons"></div>
   <h3>Qui est observé ?</h3><span class="seg" id="sMode"></span>
-  <div id="sListe" class="who hide" style="margin-top:14px">⚠ Aucune liste d'élèves sur cet appareil. <label class="btn s" style="margin-left:6px">📂 Charger la liste (.xlsx / .csv de Mes Apps EPS)<input type="file" id="sListeIn" accept=".xlsx,.csv" hidden></label></div>
+  <div id="sListe" class="who hide" style="margin-top:14px">⚠ Aucune liste d'élèves sur cet appareil. <label class="btn s" style="margin-left:6px">📂 Charger la liste (.xlsx / .csv de MesAppsEPS Prof)<input type="file" id="sListeIn" accept=".xlsx,.csv" hidden></label></div>
   <div id="sClasse" class="hide" style="margin-top:14px"><label class="f" style="max-width:240px">Classe du ou des camarades<input type="text" id="sClasseIn" maxlength="15" placeholder="ex. 3PM"></label></div>
   <div id="sCamps" style="margin-top:14px"></div>
  </div>
@@ -74,7 +74,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
 <section id="vStats" class="hide">
  <div id="stBody"></div>
  <div class="card"><h2>📦 Enregistrer et exporter</h2><p class="mut" id="stNote" style="margin:0 0 12px"></p>
-  <div class="row"><button class="btn g" id="stSave"></button><button class="btn p" id="stEps">⬇ Exporter pour Mes Apps EPS (.xlsx)</button><button class="btn" id="stXlsx">⬇ Bilan détaillé (.xlsx)</button></div>
+  <div class="row"><button class="btn g" id="stSave"></button><button class="btn p" id="stEps">⬇ Exporter pour MesAppsEPS Prof (.xlsx)</button><button class="btn" id="stXlsx">⬇ Bilan détaillé (.xlsx)</button></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="stResume">↺ Reprendre le comptage</button><button class="btn" id="stAgain">▶ Nouvelle observation</button><button class="btn" id="stHome">🏠 Accueil</button></div>
  </div>
 </section>
@@ -82,7 +82,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
 <!-- HISTORIQUE -->
 <section id="vHist" class="hide">
  <div class="card"><h2>🕑 Historique des observations</h2>
-  <div class="row" style="margin:0 0 14px"><button class="btn" id="hBack">← Accueil</button><button class="btn p" id="hAll">⬇ Exporter toutes les observations (.xlsx Mes Apps EPS)</button></div>
+  <div class="row" style="margin:0 0 14px"><button class="btn" id="hBack">← Accueil</button><button class="btn p" id="hAll">⬇ Exporter toutes les observations (.xlsx MesAppsEPS Prof)</button></div>
   <div class="lib" id="hList"></div></div>
 </section>
 </main>

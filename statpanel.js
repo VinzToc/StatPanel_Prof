@@ -1,5 +1,5 @@
 /* StatPanel — panneau de boutons pour compter des actions (EPS et autres disciplines).
-   Code commun aux versions « StatPanel - Prof » (Mes Apps EPS) et « StatPanel » (Applis EPS Élèves).
+   Code commun aux versions « StatPanel - Prof » (MesAppsEPS Prof) et « StatPanel » (MesAppsEPS Élève).
    window.SP_MODE = 'prof' | 'eleve' (défini dans index.html). Nécessite eps-core.js, sp-xlsx.js (+ eleve-core.js côté élèves).
    Données 100 % locales : bibliothèque de panneaux et historique dans localStorage, saisies élèves dans la base EPS (IndexedDB). */
 (function(){
@@ -396,10 +396,10 @@ function renderStats(){const s=ST,P=s.panel,avb=s.mode==='avb',all=s.camps.map((
  $('#stBody').innerHTML=`<div class="card"><h2>📊 ${esc(P.nom)}</h2><p class="mut" style="margin:0">${frDate(s.date)} à ${esc(s.heure)} · ${s.mode==='avb'?'A contre B':s.mode==='equipe'?'Équipe':'Individuel'} · durée ${fmt(durMs(s))} · ${s.clicks.length} clic(s)${s.periodes.length>1?' · '+s.periodes.length+' '+esc(P.periode.toLowerCase())+'s':''}${s.observateur?' · observé par '+esc(s.observateur):''}</p>${P.consigne?'<div style="margin-top:12px">'+consHTML(P.consigne,false)+'</div>':''}</div>
   <div class="${avb?'cmp':''}">${s.camps.map(campCard).join('')}</div>
   <div class="card"><h2>🕑 Chronologie</h2><div class="tl">${timelineHTML(s)}</div></div>`;
- $('#stSave').innerHTML=MODE==='prof'?'💾 Enregistrer dans Mes Apps EPS':'💾 Enregistrer sur cet appareil';
+ $('#stSave').innerHTML=MODE==='prof'?'💾 Enregistrer dans MesAppsEPS Prof':'💾 Enregistrer sur cet appareil';
  $('#stSave').disabled=!att||s.saved;$('#stEps').disabled=!att;
- $('#stNote').innerHTML=!att?`⚠ Aucun élève rattaché : ${MODE==='prof'?'choisissez des élèves au lancement pour enregistrer dans Mes Apps EPS':'indiquez le camarade observé au lancement pour remettre le fichier au professeur'}. Le bilan détaillé (.xlsx) reste téléchargeable.`
-  :s.saved?(MODE==='prof'?'✅ Enregistré dans Mes Apps EPS (fiches élèves).':'✅ Enregistré sur cet appareil. Exporte le fichier pour le remettre au professeur.')
+ $('#stNote').innerHTML=!att?`⚠ Aucun élève rattaché : ${MODE==='prof'?'choisissez des élèves au lancement pour enregistrer dans MesAppsEPS Prof':'indiquez le camarade observé au lancement pour remettre le fichier au professeur'}. Le bilan détaillé (.xlsx) reste téléchargeable.`
+  :s.saved?(MODE==='prof'?'✅ Enregistré dans MesAppsEPS Prof (fiches élèves).':'✅ Enregistré sur cet appareil. Exporte le fichier pour le remettre au professeur.')
   :`${att} élève(s) recevront ce bilan : ${s.camps.flatMap(c=>c.membres).map(fullName).map(esc).join(', ')}.`;
  $('#stResume').classList.toggle('hide',!!s.saved||!store.get(K.sess,null)||store.get(K.sess,null).id!==s.id);
 }
@@ -420,7 +420,7 @@ function timelineHTML(s){let lp=-1;const T=timeline(s);if(!T.length)return'<p cl
 function chronoText(s){let lp=-1;return timeline(s).map((x,i)=>{const pp=s.clicks[i].p;const h=pp!==lp&&s.periodes.length>1?`[${x.per}] `:'';lp=pp;
  return h+fmt(x.t)+' '+(s.mode==='avb'?(x.cl?'B·':'A·'):'')+x.label+' ('+sgn(x.val)+')'}).join(' ; ').slice(0,32000)}
 
-/* ligne enregistrée pour chaque élève (mode « lignes » de Mes Apps EPS) */
+/* ligne enregistrée pour chaque élève (mode « lignes » de MesAppsEPS Prof) */
 function ligne(s,ci){const P=s.panel,st=stats(s,ci),c=s.camps[ci],avb=s.mode==='avb',L={Date:s.date,Heure:s.heure,Panneau:P.nom,
  Mode:avb?'A contre B':s.mode==='equipe'?'Équipe':'Individuel'};
  if(s.mode!=='solo')L['Équipe']=c.nom;
@@ -443,9 +443,9 @@ async function saveToEps(s){const ids=[];
  return ids}
 function addHist(s){const H=store.get(K.hist,[]).filter(h=>h.id!==s.id);H.unshift(clone(s));store.set(K.hist,H.slice(0,80))}
 function statsEvents(){
- $('#stSave').onclick=async()=>{try{const ids=await saveToEps(ST);if(!ids.length)throw new Error(MODE==='prof'?'Élèves introuvables dans la base Mes Apps EPS de cet appareil.':'Aucun élève à enregistrer.');
+ $('#stSave').onclick=async()=>{try{const ids=await saveToEps(ST);if(!ids.length)throw new Error(MODE==='prof'?'Élèves introuvables dans la base MesAppsEPS Prof de cet appareil.':'Aucun élève à enregistrer.');
    ST.saved=true;addHist(ST);const cur=store.get(K.sess,null);if(cur&&cur.id===ST.id)store.set(K.sess,null);
-   toast(MODE==='prof'?`✅ Enregistré dans Mes Apps EPS (${ids.length} élève(s))`:`✅ Enregistré (${ids.length} élève(s))`,'ok');renderStats()}catch(e){toast('❌ '+e.message,'ko')}};
+   toast(MODE==='prof'?`✅ Enregistré dans MesAppsEPS Prof (${ids.length} élève(s))`:`✅ Enregistré (${ids.length} élève(s))`,'ok');renderStats()}catch(e){toast('❌ '+e.message,'ko')}};
  $('#stEps').onclick=async()=>{try{if(!ST.saved){await saveToEps(ST);ST.saved=true;addHist(ST);const cur=store.get(K.sess,null);if(cur&&cur.id===ST.id)store.set(K.sess,null)}
    const ids=[...new Set(ST.camps.flatMap(c=>c.membres.map(m=>m.id)).filter(Boolean))];
    const bytes=await EPS.exportXLSX(MODE==='prof'?{ids,apps:[APP_ID]}:{ids,apps:[APP_ID],sansEleves:true});
@@ -489,7 +489,7 @@ async function boot(){
  if(MODE==='eleve'&&window.ELEVE){ELEVE.bandeau($('#who'));ELEVE.demander();
  }
  renderHome();show('vHome');
- if(MODE==='prof'){try{const n=(await EPS.all()).length;$('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans Mes Apps EPS sur cet appareil.`:`⚠ Aucune liste d'élèves sur cet appareil : ouvrez Mes Apps EPS dans ce navigateur ou chargez le fichier .xlsx au lancement d'une observation.`}catch(e){}}
+ if(MODE==='prof'){try{const n=(await EPS.all()).length;$('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans MesAppsEPS Prof sur cet appareil.`:`⚠ Aucune liste d'élèves sur cet appareil : ouvrez MesAppsEPS Prof dans ce navigateur ou chargez le fichier .xlsx au lancement d'une observation.`}catch(e){}}
  const ver=typeof APP_VERSION!=='undefined'?'v'+APP_VERSION:'';$$('.ver').forEach(x=>x.textContent=ver);
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
