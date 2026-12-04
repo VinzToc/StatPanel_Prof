@@ -29,12 +29,12 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
  <div id="who" class="who"></div>
  <div id="resume"></div>
  <div class="card"><h2>🎛️ Mes panneaux</h2>
-  <div class="row" style="margin:0 0 14px"><button class="btn p" data-a="new">＋ Nouveau panneau</button><button class="btn" data-a="imp">📥 Importer des panneaux</button><button class="btn" data-a="shareAll">📤 Partager mes panneaux aux élèves (.xlsx)</button><button class="btn" data-a="hist">🕑 Historique (<span id="nHist">0</span>)</button></div>
+  <div class="row" style="margin:0 0 14px"><button class="btn p" data-a="new">＋ Nouveau panneau</button><button class="btn" data-a="imp">📥 Importer des panneaux</button><button class="btn" data-a="shareAll">📤 Partager mes panneaux (.json) / bibliothèque</button><button class="btn" data-a="hist">🕑 Historique (<span id="nHist">0</span>)</button></div>
   <div class="lib" id="libMine"></div>
-  <input type="file" id="cfgFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+  <input type="file" id="cfgFile" accept=".json,application/json,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
  </div>
  <div class="card"><h2>✨ Exemples prêts à l'emploi</h2><div class="seg" id="exCats" style="margin:0 0 14px"></div><div class="lib" id="libEx"></div></div>
- <p class="mut" style="text-align:center">Astuce : « 📤 Partager mes panneaux » crée un fichier .xlsx à déposer sur l'ENT ; les élèves l'importent dans StatPanel (MesAppsEPS Élève).</p>
+ <p class="mut" style="text-align:center">Astuce : « 📤 Partager mes panneaux » crée un fichier .json à déposer sur l'ENT ou à proposer à la bibliothèque VinZ'Neuron ; les élèves l'importent dans StatPanel (MesAppsEPS Élève).</p>
 </section>
 
 <!-- ÉDITEUR -->
@@ -91,6 +91,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
 <script src="sp-xlsx.js"></script>
+<script src="biblio-partage.js"></script>
 <script>window.SP_MODE='prof';</script>
 <script src="statpanel.js"></script>
 <script src="nouveautes.js" defer></script>

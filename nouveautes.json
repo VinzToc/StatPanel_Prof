@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.2.0",
+  "date": "2026-12-04",
+  "items": [
+   "Les panneaux se partagent désormais en fichier .json (les anciens fichiers .xlsx restent importables). Le bouton 📤 ouvre la fenêtre Partager : télécharger, envoyer ou proposer à la bibliothèque VinZ'Neuron."
+  ]
+ },
+ {
   "v": "1.1.7",
   "date": "2026-11-30",
   "items": [

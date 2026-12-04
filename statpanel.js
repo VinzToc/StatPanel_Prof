@@ -109,7 +109,7 @@ function renderHome(){
   <div class="row" style="gap:6px"><span class="tag">${esc(layName(p.layout))}</span><span class="tag">${p.buttons.length} bouton(s)</span>${p.layout==='grid'&&p.zones.length>1?`<span class="tag">${p.zones.length} zones</span>`:''}${p.ex?`<span class="tag">${esc(p.cat||'Exemple')}</span>`:''}${p.consigne?'<span class="tag">📋 Consigne</span>':''}</div>
   <div class="dots">${p.buttons.map(b=>`<i style="background:${esc(b.color)}" title="${esc(b.label)}"></i>`).join('')}</div>
   <div class="acts"><button class="btn p s" data-a="go" data-id="${p.id}">▶ Lancer</button><button class="btn s" data-a="edit" data-id="${p.id}">✏️ ${p.ex?'Personnaliser':'Modifier'}</button>
-  <button class="btn s" data-a="dup" data-id="${p.id}" title="Dupliquer">⧉</button><button class="btn s" data-a="share" data-id="${p.id}" title="Exporter ce panneau (.xlsx)">📤</button>${p.ex?'':`<button class="btn s d" data-a="del" data-id="${p.id}" title="Supprimer">🗑</button>`}</div></div>`;
+  <button class="btn s" data-a="dup" data-id="${p.id}" title="Dupliquer">⧉</button><button class="btn s" data-a="share" data-id="${p.id}" title="Partager ce panneau (.json) ou le proposer à la bibliothèque">📤</button>${p.ex?'':`<button class="btn s d" data-a="del" data-id="${p.id}" title="Supprimer">🗑</button>`}</div></div>`;
  const mine=panels();
  $('#libMine').innerHTML=mine.length?mine.map(card).join(''):'<p class="mut">Aucun panneau personnel pour l\'instant : créez-en un ou partez d\'un exemple.</p>';
  $('#exCats').innerHTML=['Toutes',...CATS].map(c=>`<button type="button" class="${exCat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
@@ -123,8 +123,8 @@ async function homeClick(e){const c=e.target.closest('[data-cat]');if(c){exCat=c
  else if(a==='edit')openEdit(p);
  else if(a==='dup'){const c=clone(p);c.id=uid();c.nom=p.nom+' (copie)';savePanel(c);renderHome();toast('Panneau dupliqué','ok')}
  else if(a==='del'){if(confirm(`Supprimer le panneau « ${p.nom} » ?`)){store.set(K.panels,panels().filter(x=>x.id!==p.id));renderHome()}}
- else if(a==='share')exportConfig([p]);
- else if(a==='shareAll'){const L=panels();if(!L.length)return toast('Aucun panneau personnel à exporter.','ko');exportConfig(L)}
+ else if(a==='share')partagerPanneaux([p]);
+ else if(a==='shareAll'){const L=panels();if(!L.length)return toast('Aucun panneau personnel à partager.','ko');partagerPanneaux(L)}
  else if(a==='imp')$('#cfgFile').click();
  else if(a==='go')openSetup(p);
  else if(a==='resume')startRun(store.get(K.sess,null));
@@ -194,7 +194,7 @@ function editEvents(){
  $('#eBack').onclick=()=>{renderHome();show('vHome')};
 }
 
-/* ───────── PARTAGE DE PANNEAUX (fichier .xlsx de configuration) ───────── */
+/* ───────── PARTAGE DE PANNEAUX (fichier .json ; l'ancien .xlsx de configuration reste importable) ───────── */
 const CFG_SHEET='StatPanel_Config',CFG_H=['Panneau','Disposition','Zones','Chrono','Durée (s)','Périodes','Vibration','Consigne','N°','Libellé','Type','Valeur','Couleur','Zone'];
 const CHR_N={up:'Chronomètre',down:'Compte à rebours'};
 function exportConfig(L){
@@ -204,8 +204,26 @@ function exportConfig(L){
   ['Disposition : Grille libre (ou Tennis, Badminton, Tennis de table pour les exemples sur terrain). Type : Positive ou Négative. Couleur : code #RRVVBB.'],['Consigne : texte affiché aux élèves au-dessus du panneau (sur la première ligne du panneau).'],[],['Créé le',new Date().toLocaleString('fr-FR')],['Panneaux',L.map(p=>p.nom).join(' ; ')]];
  const name=L.length===1?'StatPanel_'+fileSafe(L[0].nom)+'.xlsx':'StatPanel_Panneaux_'+isoDay(new Date())+'.xlsx';
  SPX.download(SPX.write([{name:'Lisez-moi',rows:lis},{name:CFG_SHEET,rows}]),name);toast('Fichier de panneaux exporté','ok')}
+/* Modèle .json (partage entre collègues, élèves et bibliothèque VinZ'Neuron) */
+const LAYS=['grid','tennis','badminton','tt'];
+function panelFromJson(q){if(!q||typeof q!=='object')return null;const layout=LAYS.includes(q.layout)?q.layout:'grid',nom=String(q.nom||'').trim().slice(0,60);if(!nom)return null;
+ let zones=(Array.isArray(q.zones)?q.zones:[]).map(z=>String(z).slice(0,30)).filter(Boolean).slice(0,4);
+ let buttons=(Array.isArray(q.buttons)?q.buttons:[]).slice(0,12).map((b,i)=>({label:String(b?.label||'Action '+(i+1)).slice(0,40),type:b?.type==='-'?'-':'+',val:Math.abs(+b?.val||0),color:/^#[0-9a-f]{6}$/i.test(b?.color)?b.color:PAL[i%PAL.length],zone:Math.max(0,parseInt(b?.zone)||0)}));
+ if(!buttons.length)return null;
+ if(layout!=='grid'){const def=courtButtons(layout);zones=[...COURTS[layout].zones];buttons=def.map((d,i)=>buttons[i]?Object.assign({},buttons[i],{zone:d.zone}):d)}
+ else{if(!zones.length)zones=['Zone 1'];buttons.forEach(b=>{if(b.zone>=zones.length)b.zone=zones.length-1})}
+ const c=q.chrono||{},p={id:uid(),nom,layout,zones,buttons,chrono:{mode:c.mode==='down'?'down':'up',dur:Math.max(1,Math.min(36000,parseInt(c.dur)||600))},periode:String(q.periode||'Période').slice(0,30),vib:q.vib!==false};
+ if(q.consigne)p.consigne=String(q.consigne).slice(0,800);return p}
+function importPanneauxJson(o){if(!o||o.app!=='statpanel'||!Array.isArray(o.panneaux))throw new Error("Ce fichier n'est pas un fichier de panneaux StatPanel.");
+ const L=panels();let add=0,upd=0;
+ o.panneaux.slice(0,40).map(panelFromJson).filter(Boolean).forEach(p=>{const old=L.find(x=>x.nom===p.nom);if(old){p.id=old.id;L[L.indexOf(old)]=p;upd++}else{L.unshift(p);add++}});
+ if(!add&&!upd)throw new Error('Aucun panneau trouvé dans le fichier.');store.set(K.panels,L);renderHome();return{add,upd}}
+function partagerPanneaux(L){const P=L.map(p=>({nom:p.nom,layout:p.layout,zones:p.zones,buttons:p.buttons.map(b=>({label:b.label,type:b.type,val:b.val,color:b.color,zone:b.zone})),chrono:p.chrono,periode:p.periode,vib:p.vib!==false,...(p.consigne?{consigne:p.consigne}:{})}));
+ BIBP.partager({biblio:MODE==='prof',app:'statpanel',appNom:'StatPanel',prefixe:'StatPanel',activite:L.length===1&&L[0].layout!=='grid'?layName(L[0].layout):'',nom:L.length===1?L[0].nom:'Mes panneaux StatPanel',desc:'',
+  resume:L.length+' panneau'+(L.length>1?'x':''),fichier:{app:'statpanel',type:'modele',v:1,nom:L.length===1?L[0].nom:'Mes panneaux StatPanel',desc:'',panneaux:P}})}
 async function importConfig(file){try{
- const buf=await file.arrayBuffer();if(!SPX.isZip(buf))throw new Error('Fichier .xlsx attendu.');
+ const buf=await file.arrayBuffer();
+ if(!SPX.isZip(buf)){const r=importPanneauxJson(JSON.parse(new TextDecoder().decode(buf).replace(/^\ufeff/,'')));toast(`✅ ${r.add} panneau(x) ajouté(s)${r.upd?`, ${r.upd} mis à jour`:''}.`,'ok');return}if(!SPX.isZip(buf))throw new Error('Fichier .xlsx attendu.');
  const sh=(await SPX.read(buf)).find(s=>EPS.norm(s.name)===EPS.norm(CFG_SHEET));
  if(!sh)throw new Error('Feuille « '+CFG_SHEET+' » introuvable : ce fichier n\'est pas un fichier de panneaux StatPanel.');
  const h=(sh.rows[0]||[]).map(v=>EPS.norm(v)),ix=n=>h.indexOf(EPS.norm(n)),G=new Map();
@@ -484,6 +502,7 @@ function histEvents(){$('#hList').onclick=e=>{const t=e.target.closest('button')
 /* ───────── démarrage ───────── */
 async function boot(){
  $('#vHome').addEventListener('click',homeClick);
+ BIBP.depuisLien(o=>{const r=importPanneauxJson(o);toast(`✅ ${r.add} panneau(x) ajouté(s) depuis la bibliothèque${r.upd?`, ${r.upd} mis à jour`:''}.`,'ok')});
  $('#cfgFile').onchange=e=>{e.target.files[0]&&importConfig(e.target.files[0]);e.target.value=''};
  editEvents();setupEvents();statsEvents();histEvents();
  if(MODE==='eleve'&&window.ELEVE){ELEVE.bandeau($('#who'));ELEVE.demander();
