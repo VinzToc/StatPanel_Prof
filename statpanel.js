@@ -126,6 +126,7 @@ async function homeClick(e){const c=e.target.closest('[data-cat]');if(c){exCat=c
  else if(a==='share')partagerPanneaux([p]);
  else if(a==='shareAll'){const L=panels();if(!L.length)return toast('Aucun panneau personnel à partager.','ko');partagerPanneaux(L)}
  else if(a==='imp')$('#cfgFile').click();
+ else if(a==='scanq')BIBP.scanner(o=>{const r=importPanneauxJson(o);toast(`✅ ${r.add} panneau(x) ajouté(s) par QR code${r.upd?`, ${r.upd} mis à jour`:''}.`,'ok')});
  else if(a==='go')openSetup(p);
  else if(a==='resume')startRun(store.get(K.sess,null));
  else if(a==='finish'){const s=store.get(K.sess,null);s.done=true;store.set(K.sess,s);openStats(s)}
