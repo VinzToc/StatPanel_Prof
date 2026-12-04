@@ -19,7 +19,7 @@ const lsSet=v=>{try{localStorage.setItem('biblio:auteur',JSON.stringify(v))}catc
 function css(){if(document.getElementById('bibp-css'))return;const s=document.createElement('style');s.id='bibp-css';
  s.textContent=`.bibp-ov{position:fixed;inset:0;z-index:99999;background:rgba(10,15,30,.62);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .bibp-b{background:#fff;color:#1b2333;border-radius:18px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:left}
-.bibp-b h2{margin:0 0 6px;font-size:1.2rem;line-height:1.25}.bibp-b p{margin:0 0 10px;font-size:.88rem;color:#475069;line-height:1.4}
+.bibp-b h2{text-transform:none;letter-spacing:normal;font-family:inherit;margin:0 0 6px;font-size:1.2rem;line-height:1.25}.bibp-b p{margin:0 0 10px;font-size:.88rem;color:#475069;line-height:1.4}
 .bibp-b label{display:block;font-size:.8rem;font-weight:700;color:#475069;margin:8px 0 0}
 .bibp-b input:not([type=checkbox]),.bibp-b select,.bibp-b textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;margin-top:4px;padding:9px 11px;border:1.5px solid #cfd6e4;border-radius:10px;background:#fff;color:#1b2333}
 .bibp-b .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.bibp-b .g{grid-template-columns:1fr}}
