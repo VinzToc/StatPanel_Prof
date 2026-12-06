@@ -288,7 +288,6 @@ function setupEvents(){const v=$('#vSetup');
   else if(t.dataset.pick)openPicker(+t.dataset.pick);
  });
  v.addEventListener('input',e=>{const t=e.target;if(t.dataset.cn!=null){const c=S.camps[+t.dataset.cn];c.nom=t.value;c.auto=!t.value.trim()}});
- $('#sListeIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await EPS.importFile(f);toast(`✅ ${r.add} élève(s) ajouté(s), ${r.upd} mis à jour.`,'ok');await loadEleves();renderSetup()}catch(x){toast('❌ '+x.message,'ko')}e.target.value=''};
  $('#sBack').onclick=()=>{readStudentFields();show('vHome')};
  $('#sStart').onclick=async()=>{readStudentFields();
   const n=S.mode==='avb'?2:1,camps=S.camps.slice(0,n).map((c,i)=>({nom:(c.auto||!c.nom.trim())?defName(i):c.nom.trim(),membres:clone(c.membres).filter(m=>m.nom||m.prenom)}));
@@ -509,7 +508,7 @@ async function boot(){
  if(MODE==='eleve'&&window.ELEVE){ELEVE.bandeau($('#who'));ELEVE.demander();
  }
  renderHome();show('vHome');
- if(MODE==='prof'){try{const n=(await EPS.all()).length;$('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans MesAppsEPS Prof sur cet appareil.`:`⚠ Aucune liste d'élèves sur cet appareil : ouvrez MesAppsEPS Prof dans ce navigateur ou chargez le fichier .xlsx au lancement d'une observation.`}catch(e){}}
+ if(MODE==='prof'){try{const n=(await EPS.all()).length;$('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans MesAppsEPS Prof sur cet appareil.`:`⚠ Aucune liste d'élèves sur cet appareil : utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau.`}catch(e){}}
  const ver=typeof APP_VERSION!=='undefined'?'v'+APP_VERSION:'';$$('.ver').forEach(x=>x.textContent=ver);
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
