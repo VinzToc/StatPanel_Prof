@@ -472,6 +472,7 @@ function spSend(cur){if(!window.SPSend)return;
  list.sort((a,b)=>(b.k===ck)-(a.k===ck));
  SPSend.pick({titre:'📤 Envoyer vers SuiviProf',list:list.map(g=>({lab:`${frDate(g.date)} · ${g.P.nom} · ${g.L.length} observation(s)`,
   sub:'Élèves : '+[...new Set(g.L.flatMap(h=>h.camps.flatMap(c=>c.membres.map(fullName))))].join(', '),go:()=>spGo(g)}))})}
+if(window.SPSend&&document.getElementById('stSps'))SPSend.auto(()=>spSend(null));
 function spGo(g){const P=g.P,act=spAct(P),obj=spObj(P),per=new Map();
  g.L.forEach(s=>s.camps.forEach((c,ci)=>{if(!c.membres.length)return;const st=stats(s,ci);
   c.membres.forEach(m=>{const k=m.id||fullName(m);let o=per.get(k);if(!o){o={m,n:P.buttons.map(()=>0),pts:0,pos:0,neg:0,x:[]};per.set(k,o)}
