@@ -1,5 +1,13 @@
 [
   {
+    "v": "1.3.0",
+    "date": "2026-12-07",
+    "items": [
+      "Nouveau bouton « 📤 Envoyer vers SuiviProf » dans le bilan d'une observation (aussi depuis l'historique) : toutes les observations d'une même date avec le même panneau forment une séance. Une colonne « Bilan d'application » est créée dans le carnet SuiviProf avec, pour chaque élève, le nombre d'occurrences de chaque action, l'activité et l'objectif (score et détail en touchant la case).",
+      "Deux champs facultatifs « Activité » et « Objectif de l'observation » sont ajoutés à l'éditeur de panneau (sinon, ils sont déduits du nom du panneau, par ex. « Handball – tirs »)."
+    ]
+  },
+  {
     "v": "1.2.3",
     "date": "2026-12-06",
     "items": [

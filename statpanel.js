@@ -141,7 +141,7 @@ function openEdit(p){E=p?clone(p):{id:uid(),nom:'',layout:'grid',zones:['Zone 1'
  renderEdit();show('vEdit')}
 function renderEdit(){const c=E.layout!=='grid',z=E.zones.length;
  $('#eNom').value=E.nom;
- $('#eCons').value=E.consigne||'';$('#eConsW').classList.toggle('hide',MODE!=='prof');
+ $('#eCons').value=E.consigne||'';$('#eAct').value=E.activite||'';$('#eObj').value=E.objectif||'';$('#eConsW').classList.toggle('hide',MODE!=='prof');
  $('#eGridOpts').classList.toggle('hide',c);
  $('#eCourtInfo').classList.toggle('hide',!c);
  if(c)$('#eCourtInfo').innerHTML=`${COURTS[E.layout].emoji} Exemple sur terrain : le demi-terrain adverse est découpé en zones cibles (filet en haut). Vous pouvez renommer chaque zone et changer son type, sa valeur et sa couleur. Zones regroupées : ${E.zones.map(esc).join(' · ')}.`;
@@ -178,6 +178,8 @@ function editEvents(){
  f.addEventListener('input',e=>{const t=e.target;
   if(t.id==='eNom')E.nom=t.value;
   else if(t.id==='eCons')E.consigne=t.value.slice(0,800);
+  else if(t.id==='eAct')E.activite=t.value.slice(0,40);
+  else if(t.id==='eObj')E.objectif=t.value.slice(0,120);
   else if(t.dataset.zn!=null){E.zones[+t.dataset.zn]=t.value;$$('#eBtns select option[value="'+t.dataset.zn+'"]').forEach(o=>o.textContent=t.value)}
   else if(t.dataset.k){const i=+t.closest('.brow').dataset.i,k=t.dataset.k;
    E.buttons[i][k]=k==='val'?Math.abs(parseFloat(t.value)||0):k==='zone'?+t.value:t.value;
@@ -187,7 +189,7 @@ function editEvents(){
   else if(t.id==='eVib')E.vib=t.checked;
  });
  f.addEventListener('change',e=>{if(e.target.id==='ePer')E.periode=e.target.value;if(e.target.id==='eVib')E.vib=e.target.checked});
- const save=()=>{E.nom=(E.nom||'').trim()||'Mon panneau';E.consigne=(E.consigne||'').trim();if(!E.consigne)delete E.consigne;delete E.cat;E.buttons.forEach((b,i)=>{b.label=(b.label||'').trim()||'Action '+(i+1)});
+ const save=()=>{E.nom=(E.nom||'').trim()||'Mon panneau';E.consigne=(E.consigne||'').trim();if(!E.consigne)delete E.consigne;['activite','objectif'].forEach(k=>{E[k]=(E[k]||'').trim();if(!E[k])delete E[k]});delete E.cat;E.buttons.forEach((b,i)=>{b.label=(b.label||'').trim()||'Action '+(i+1)});
   if(E.layout==='grid'){E.zones=E.zones.map((z,i)=>(z||'').trim()||'Zone '+(i+1));if(E.zones.length===1)E.buttons.forEach(b=>b.zone=0)}
   savePanel(clone(E));return E};
  $('#eSave').onclick=()=>{save();toast('Panneau enregistré','ok');renderHome();show('vHome')};
@@ -459,8 +461,29 @@ async function saveToEps(s){const ids=[];
    if(MODE==='eleve'){const e=await EPS.putEleve({nom:m.nom,prenom:m.prenom,classe:m.classe||''});id=m.id=e.id}
    if(!id)continue;await EPS.addLigne(APP_ID,id,L);ids.push(id)}}
  return ids}
+/* Envoi vers SuiviProf (colonne « 📲 Bilan d'application ») : par élève, nombre d'occurrences de chaque action, puis activité et objectif */
+const spAct=P=>P.activite||(String(P.nom).includes(' – ')?String(P.nom).split(' – ')[0]:(P.layout!=='grid'?layName(P.layout):''));
+const spObj=P=>P.objectif||(String(P.nom).includes(' – ')?String(P.nom).split(' – ').slice(1).join(' – '):String(P.consigne||'').split(/[.\n]/)[0].slice(0,80));
+function spSend(cur){if(!window.SPSend)return;
+ /* une séance SuiviProf = toutes les observations d'une même date avec le même panneau (une par élève ou par équipe) */
+ const H=store.get(K.hist,[]);if(cur&&!H.some(h=>h.id===cur.id))H.unshift(cur);
+ const G=new Map();H.forEach(h=>{const k=h.date+'|'+(h.panelId||h.panel.nom);if(!G.has(k))G.set(k,{k,date:h.date,P:h.panel,L:[]});G.get(k).L.push(h)});
+ const list=[...G.values()].sort((a,b)=>b.date.localeCompare(a.date)),ck=cur?cur.date+'|'+(cur.panelId||cur.panel.nom):'';
+ list.sort((a,b)=>(b.k===ck)-(a.k===ck));
+ SPSend.pick({titre:'📤 Envoyer vers SuiviProf',list:list.map(g=>({lab:`${frDate(g.date)} · ${g.P.nom} · ${g.L.length} observation(s)`,
+  sub:'Élèves : '+[...new Set(g.L.flatMap(h=>h.camps.flatMap(c=>c.membres.map(fullName))))].join(', '),go:()=>spGo(g)}))})}
+function spGo(g){const P=g.P,act=spAct(P),obj=spObj(P),per=new Map();
+ g.L.forEach(s=>s.camps.forEach((c,ci)=>{if(!c.membres.length)return;const st=stats(s,ci);
+  c.membres.forEach(m=>{const k=m.id||fullName(m);let o=per.get(k);if(!o){o={m,n:P.buttons.map(()=>0),pts:0,pos:0,neg:0,x:[]};per.set(k,o)}
+   st.byBtn.forEach((v,i)=>o.n[i]+=v);o.pts+=st.pts;o.pos+=st.pos;o.neg+=st.neg;
+   o.x.push(`${s.heure||''} ${s.mode!=='solo'&&c.nom?'· '+c.nom+(c.membres.length>1?' ('+c.membres.map(fullName).join(', ')+')':'')+' ':''}· score ${num(st.pts)} (${st.pos}+/${st.neg}−) · ${fmt(durMs(s))}${s.observateur?' · observé par '+s.observateur:''}`)})}));
+ const rows=[...per.values()].map(o=>{const it=P.buttons.map((b,i)=>[b.label,String(o.n[i]),o.n[i]?(b.type==='-'?'ko':'ok'):'']);
+  if(act)it.push(['Activité',act]);if(obj)it.push(['Objectif',obj]);const t=o.pos+o.neg;
+  return{e:{id:o.m.id,nom:o.m.nom,prenom:o.m.prenom,classe:o.m.classe||''},v:{it,x:[`Score ${num(o.pts)} · ${o.pos} action(s) + / ${o.neg} action(s) −${t?' · '+Math.round(o.pos/t*100)+' % de réussite':''}`,...o.x].join('\n')}}});
+ SPSend.open({app:'statpanel',appn:'StatPanel',ic:'📊',date:g.date,key:g.k,nom:'StatPanel · '+P.nom,show:Math.min(P.buttons.length,5)||3,rows,done:m=>toast(m,'ok')})}
 function addHist(s){const H=store.get(K.hist,[]).filter(h=>h.id!==s.id);H.unshift(clone(s));store.set(K.hist,H.slice(0,80))}
 function statsEvents(){
+ const sp=$('#stSps');if(sp)sp.onclick=()=>spSend(ST);
  $('#stSave').onclick=async()=>{try{const ids=await saveToEps(ST);if(!ids.length)throw new Error(MODE==='prof'?'Élèves introuvables dans la base MesAppsEPS Prof de cet appareil.':'Aucun élève à enregistrer.');
    ST.saved=true;addHist(ST);const cur=store.get(K.sess,null);if(cur&&cur.id===ST.id)store.set(K.sess,null);
    toast(MODE==='prof'?`✅ Enregistré dans MesAppsEPS Prof (${ids.length} élève(s))`:`✅ Enregistré (${ids.length} élève(s))`,'ok');renderStats()}catch(e){toast('❌ '+e.message,'ko')}};

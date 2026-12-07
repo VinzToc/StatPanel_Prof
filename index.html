@@ -41,6 +41,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
 <section id="vEdit" class="hide">
  <div class="card"><h2>✏️ Paramétrer le panneau</h2>
   <label class="f">Nom du panneau<input type="text" id="eNom" maxlength="50" placeholder="ex. Handball – tirs"></label>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><label class="f" style="flex:1;min-width:180px">Activité <span style="font-weight:500">(facultative)</span><input type="text" id="eAct" maxlength="40" placeholder="ex. Handball"></label><label class="f" style="flex:2;min-width:240px">🎯 Objectif de l'observation <span style="font-weight:500">(facultatif)</span><input type="text" id="eObj" maxlength="120" placeholder="ex. Tirer davantage en position favorable"></label></div>
   <label class="f" id="eConsW">📋 Consigne pour les élèves <span style="font-weight:500">(facultative — affichée au-dessus du panneau, aussi dans l'appli élève après import)</span><textarea id="eCons" maxlength="800" placeholder="ex. Observe ton camarade pendant 3 minutes. Clique à chaque tir : vert s'il est cadré, rouge sinon."></textarea></label>
   <p class="mut hide" id="eCourtInfo"></p>
   <div id="eGridOpts"><div class="grid2">
@@ -74,7 +75,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
 <section id="vStats" class="hide">
  <div id="stBody"></div>
  <div class="card"><h2>📦 Enregistrer et exporter</h2><p class="mut" id="stNote" style="margin:0 0 12px"></p>
-  <div class="row"><button class="btn g" id="stSave"></button><button class="btn p" id="stEps">⬇ Exporter pour MesAppsEPS Prof (.xlsx)</button><button class="btn" id="stXlsx">⬇ Bilan détaillé (.xlsx)</button></div>
+  <div class="row"><button class="btn g" id="stSave"></button><button class="btn p" id="stEps">⬇ Exporter pour MesAppsEPS Prof (.xlsx)</button><button class="btn" id="stXlsx">⬇ Bilan détaillé (.xlsx)</button><button class="btn" id="stSps" style="background:#0f7b6c;color:#fff">📤 Envoyer vers SuiviProf</button></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="stResume">↺ Reprendre le comptage</button><button class="btn" id="stAgain">▶ Nouvelle observation</button><button class="btn" id="stHome">🏠 Accueil</button></div>
  </div>
 </section>
@@ -93,6 +94,7 @@ header.top h1 .tp{font-size:.55em;font-weight:800;vertical-align:middle;backgrou
 <script src="sp-xlsx.js"></script>
 <script src="biblio-partage.js"></script>
 <script>window.SP_MODE='prof';</script>
+<script src="sp-send.js"></script>
 <script src="statpanel.js"></script>
 <script src="nouveautes.js" defer></script>
 <script src="portail-barre.js" data-pdc="prof" defer></script>
