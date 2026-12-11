@@ -17,12 +17,22 @@ const svg=txt=>{const q=qrcode(0,'L');q.addData(txt,'Byte');q.make();const n=q.g
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+m} ${y+m}h1v1h-1z`;
  return`<svg viewBox="0 0 ${n+2*m} ${n+2*m}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code" style="width:100%;height:auto;display:block;background:#fff;border-radius:10px"><path d="${d}" fill="#000"/></svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function ov(h){const o=document.createElement('div');o.className='bibp-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.innerHTML=h;document.body.append(o);return o}
-async function afficher(obj,{titre='QR code',aide=''}={}){
+function css(){if(!document.getElementById('qrx-css')){const u=document.createElement('style');u.id='qrx-css';u.textContent='.bibp-b [hidden]{display:none!important}';document.head.appendChild(u)}if(document.getElementById('bibp-css'))return;const t=document.createElement('style');t.id='bibp-css';t.textContent=`.bibp-ov{position:fixed;inset:0;z-index:99999;background:rgba(10,15,30,.62);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.bibp-b{background:#fff;color:#1b2333;border-radius:18px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:left}
+.bibp-b h2{text-transform:none;letter-spacing:normal;font-family:inherit;margin:0 0 6px;font-size:1.2rem;line-height:1.25}.bibp-b p{margin:0 0 10px;font-size:.88rem;color:#475069;line-height:1.4}
+.bibp-b label{display:block;font-size:.8rem;font-weight:700;color:#475069;margin:8px 0 0}
+.bibp-b input:not([type=checkbox]),.bibp-b select,.bibp-b textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;margin-top:4px;padding:9px 11px;border:1.5px solid #cfd6e4;border-radius:10px;background:#fff;color:#1b2333}
+.bibp-b .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.bibp-b .g{grid-template-columns:1fr}}
+.bibp-b .ck{display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:.84rem;margin-top:12px}.bibp-b .ck input{width:auto;flex:none;margin:3px 0 0}
+.bibp-b button,.bibp-b a.bt{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;font:inherit;font-weight:700;font-size:.95rem;padding:12px 14px;margin-top:8px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;cursor:pointer}
+.bibp-b .alt{background:#eef1f8;color:#1b2333}.bibp-b .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.bibp-b .row>*{margin-top:0!important}
+.bibp-t{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;background:#1b2333;color:#fff;padding:11px 16px;border-radius:12px;font:600 .9rem system-ui,sans-serif;max-width:92vw;box-shadow:0 8px 28px rgba(0,0,0,.35)}`;document.head.appendChild(t)}
+function ov(h){css();const o=document.createElement('div');o.className='bibp-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.innerHTML=h;document.body.append(o);return o}
+async function afficher(obj,{titre='QR code',aide='',sous=''}={}){
  let t;try{t=await encoder(obj)}catch(e){return alert('Encodage impossible')}
  const id=Math.random().toString(36).slice(2,6),L=[];for(let i=0;i<t.length;i+=TAILLE)L.push(t.slice(i,i+TAILLE));
  const F=L.map((c,i)=>`VZ1|${id}|${i}|${L.length}|${c}`),n=F.length;
- const o=ov(`<div class="bibp-b" style="text-align:center"><h2>${esc(titre)}</h2><p>${n>1?`Données volumineuses : ${n} codes défilent automatiquement. Garde le téléphone du destinataire face à cet écran jusqu'à la fin du balayage.`:(esc(aide)||'À scanner avec l\'appli de destination (bouton « 📷 Scanner un QR »).')}</p>
+ const o=ov(`<div class="bibp-b" style="text-align:center"><h2>${esc(titre)}</h2>${sous?`<p style="font-weight:700">${sous}</p>`:''}<p>${n>1?`Données volumineuses : ${n} codes défilent automatiquement. Garde le téléphone du destinataire face à cet écran jusqu'à la fin du balayage.`:(esc(aide)||'À scanner avec l\'appli de destination (bouton « 📷 Scanner un QR »).')}</p>
  <div id="qz" style="max-width:340px;margin:0 auto"></div><p id="qi" style="margin:8px 0 0;font-weight:700"></p>
  ${n>1?`<div class="row"><button type="button" class="alt" id="qp">⏸ Pause</button><button type="button" class="alt" id="qn">Suivant ›</button></div>`:''}
  <button type="button" class="alt" id="qx">Fermer</button></div>`);
@@ -30,18 +40,18 @@ async function afficher(obj,{titre='QR code',aide=''}={}){
  dessine();if(n>1){tm=setInterval(()=>{if(!pause){i=(i+1)%n;dessine()}},900);
   o.querySelector('#qp').onclick=e=>{pause=!pause;e.target.textContent=pause?'▶ Reprendre':'⏸ Pause'};o.querySelector('#qn').onclick=()=>{i=(i+1)%n;dessine()}}
  const fin=()=>{clearInterval(tm);o.remove()};o.querySelector('#qx').onclick=fin;o.onclick=e=>{if(e.target==o)fin()}}
-async function scanner(titre,cb){
+async function scanner(titre,cb,opt){opt=opt||{};const faits=new Set();
  const o=ov(`<div class="bibp-b"><h2>${esc(titre||'Scanner un QR code')}</h2><p id="qm">Ouverture de la caméra…</p>
  <div style="position:relative;border-radius:12px;overflow:hidden;background:#000"><video playsinline muted style="width:100%;display:block;max-height:50vh;object-fit:cover"></video></div>
  <div style="height:8px;background:#e4e8f2;border-radius:6px;margin-top:10px;overflow:hidden"><div id="qb" style="height:100%;width:0;background:#16a34a;transition:width .2s"></div></div>
  <label class="bibp-f" style="display:block;margin-top:8px"><span class="alt" style="display:block;text-align:center;padding:10px;border-radius:12px;background:#eef1f8;font-weight:700;cursor:pointer">📷 Ou choisir une photo du QR code</span><input type="file" accept="image/*" capture="environment" hidden></label>
  <button type="button" class="alt" id="qx">Fermer</button></div>`);
  const v=o.querySelector('video'),m=o.querySelector('#qm'),bar=o.querySelector('#qb');let stream=null,vivant=true,det=null;const R=new Map();let tot=0,id=null;
- const stop=()=>{vivant=false;if(stream)stream.getTracks().forEach(t=>t.stop());o.remove()};o.querySelector('#qx').onclick=stop;
+ const stop=()=>{if(!vivant)return;vivant=false;if(stream)stream.getTracks().forEach(t=>t.stop());o.remove();if(opt.onClose)try{opt.onClose()}catch(e){}};o.querySelector('#qx').onclick=stop;
  async function recu(txt){const p=/^VZ1\|([a-z0-9]+)\|(\d+)\|(\d+)\|([\s\S]+)$/.exec(txt||'');if(!p)return false;
-  if(id!==p[1]){id=p[1];R.clear();tot=+p[3]}R.set(+p[2],p[4]);bar.style.width=Math.round(100*R.size/tot)+'%';m.textContent=tot>1?`Code reçu : ${R.size} / ${tot}…`:'Code reçu…';
+  if(faits.has(p[1]))return true;if(id!==p[1]){id=p[1];R.clear();tot=+p[3]}R.set(+p[2],p[4]);bar.style.width=Math.round(100*R.size/tot)+'%';m.textContent=tot>1?`Code reçu : ${R.size} / ${tot}…`:'Code reçu…';
   if(R.size<tot)return true;let s='';for(let k=0;k<tot;k++)s+=R.get(k);
-  try{const obj=await decoder(s);stop();cb(obj)}catch(e){m.textContent='Code illisible ou incomplet : recommence.';R.clear();id=null}return true}
+  try{const obj=await decoder(s);if(opt.continu){faits.add(id);const idf=id;R.clear();id=null;bar.style.width='0';let msg;try{msg=await cb(obj)}catch(e){msg='❌ '+(e&&e.message||e)}m.textContent=(typeof msg==='string'&&msg?msg:'✅ Code reçu')+' — vous pouvez scanner le suivant.'}else{stop();cb(obj)}}catch(e){m.textContent='Code illisible ou incomplet : recommence.';R.clear();id=null}return true}
  o.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=async()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,d.width,d.height);
    if(!(r&&await recu(r.data)))m.textContent='Aucun code VinZ\'Neuron trouvé sur la photo.';else if(R.size<tot)m.textContent+=' (une photo ne suffit pas pour une suite de codes : utilise la caméra)'};im.src=u};
